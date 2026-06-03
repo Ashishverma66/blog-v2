@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:      #1a1208;
+      --paper:    #f5f0e8;
+      --cream:    #ede7d6;
+      --sepia:    #9b7d55;
+      --rust:     #c44b2b;
+      --gold:     #c8973a;
+      --muted:    #7a6a52;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.6;
+    }
+
+    /* Ruled lines background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        rgba(155, 125, 85, 0.12) 31px,
+        rgba(155, 125, 85, 0.12) 32px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* Red margin line */
+    .margin-line {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 220px;
+      width: 2px;
+      background: rgba(196, 75, 43, 0.35);
+      z-index: 2;
+    }
+
+    /* Left margin */
+    .sidebar {
+      grid-row: 1 / -1;
+      padding: 48px 24px 48px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 32px;
+      border-right: none;
+    }
+
+    .sidebar-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      opacity: 0.6;
+      margin-top: auto;
+    }
+
+    .page-number {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* Main content area */
+    .content {
+      grid-column: 2;
+      grid-row: 1 / -1;
+      padding: 52px 64px 52px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Masthead / publication name */
+    .masthead {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: fadeIn 0.6s ease both;
+    }
+    .masthead::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--sepia);
+      opacity: 0.3;
+    }
+
+    /* Big 404 */
+    .headline-404 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(96px, 15vw, 180px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: 0.85;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      position: relative;
+      animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    }
+
+    /* Ink blot decoration */
+    .headline-404::before {
+      content: '';
+      position: absolute;
+      right: -20px;
+      top: 10px;
+      width: 60px;
+      height: 60px;
+      background: var(--rust);
+      border-radius: 50% 42% 58% 45% / 55% 48% 52% 45%;
+      opacity: 0.15;
+      transform: rotate(-12deg);
+    }
+
+    .edition-line {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 8px 0 32px;
+      animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    /* Pull-quote style main message */
+    .pull-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.3;
+      color: var(--ink);
+      border-left: 4px solid var(--rust);
+      padding-left: 24px;
+      margin-bottom: 24px;
+      animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+    }
+
+    .body-copy {
+      font-size: 12.5px;
+      line-height: 2;
+      color: var(--muted);
+      max-width: 420px;
+      animation: fadeIn 0.6s ease 0.5s both;
+      margin-bottom: 40px;
+    }
+
+    /* Divider rule */
+    .rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+      animation: fadeIn 0.6s ease 0.55s both;
+    }
+    .rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: var(--sepia); opacity: 0.25; }
+    .rule-ornament { font-family: 'Playfair Display', serif; color: var(--sepia); opacity: 0.5; font-size: 16px; }
+
+    /* Navigation links */
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      animation: slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+    }
+
+    .nav-link {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 10px 20px;
+      border: 1.5px solid var(--ink);
+      position: relative;
+      transition: color 0.25s, background 0.25s;
+      display: inline-block;
+    }
+
+    .nav-link:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .nav-link.primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .nav-link.primary:hover {
+      background: var(--rust);
+      border-color: var(--rust);
+    }
+
+    /* Classified-style search box */
+    .search-area {
+      margin-top: 28px;
+      display: flex;
+      gap: 0;
+      max-width: 400px;
+      animation: fadeIn 0.6s ease 0.75s both;
+    }
+
+    .search-area input {
+      flex: 1;
+      padding: 10px 16px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: var(--cream);
+      border: 1.5px solid var(--ink);
+      border-right: none;
+      color: var(--ink);
+      outline: none;
+      letter-spacing: 0.05em;
+    }
+
+    .search-area input::placeholder { color: var(--muted); }
+
+    .search-area button {
+      padding: 10px 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: var(--sepia);
+      color: var(--paper);
+      border: 1.5px solid var(--sepia);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-area button:hover { background: var(--rust); border-color: var(--rust); }
+
+    /* Footer strip */
+    .footer-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 48px 0 260px;
+      z-index: 10;
+    }
+
+    .footer-strip span {
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245, 240, 232, 0.45);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .margin-line { display: none; }
+      .page { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { grid-column: 1; padding: 40px 28px; }
+      .footer-strip { padding: 0 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="margin-line"></div>
+
+  <div class="page">
+    <!-- Left margin / sidebar -->
+    <aside class="sidebar">
+      <div class="page-number">p. 404</div>
+      <div class="sidebar-label">Est. 2024 &mdash; The Blog</div>
+    </aside>
+
+    <!-- Main editorial content -->
+    <main class="content">
+      <div class="masthead">The Blog &mdash; Daily Edition</div>
+
+      <div class="headline-404">404</div>
+      <div class="edition-line">✦ &nbsp; Page not found &nbsp; ✦</div>
+
+      <blockquote class="pull-quote">
+        "Not all who wander are lost — but this page certainly is."
+      </blockquote>
+
+      <p class="body-copy">
+        The article you're looking for has either been moved, retired to the archives,
+        or never made it past the editor's desk. Every great story has a wrong turn or two.
+      </p>
+
+      <div class="rule"><span class="rule-ornament">❧</span></div>
+
+      <div class="nav-links">
+        <a href="/" class="nav-link primary">← Back to Home</a>
+        
+      </div>
+
+      <!-- <div class="search-area">
+        <input type="text" placeholder="Search the archives…" id="search-input" />
+        <button onclick="handleSearch()">Search</button>
+      </div>
+    </main>
+  </div> -->
+
+  <!-- Bottom strip -->
+  <div class="footer-strip">
+    <span>Error 404 &mdash; Page Not Found</span>
+    <span>© 2024 The Blog &mdash; All rights reserved</span>
+  </div>
+
+  <!-- <script>
+    function handleSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      if (q) window.location.href = '/search?q=' + encodeURIComponent(q);
+    }
+    document.getElementById('search-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSearch();
+    });
+  </script>
+</body>
+</html> -->
